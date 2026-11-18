@@ -23,6 +23,11 @@ model User {
   sessions      Session[]
   accounts      Account[]
 
+  firstname String
+  lastname  String?
+  phone     String  @unique
+  role      String? @default("user")
+
   @@unique([email])
   @@map("user")
 }
