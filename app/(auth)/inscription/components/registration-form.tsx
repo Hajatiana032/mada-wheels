@@ -1,18 +1,27 @@
 "use client";
+import { authClient } from "@/app/lib/auth-client";
+import { setFlash } from "@/app/lib/flash";
+import { registrationSchema } from "@/app/schemas/registration-schema";
+import { RegistrationFormState } from "@/app/state/registration-form-state";
+import ResetState from "@/app/ui/reset-state";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState } from "react";
 import { z } from "zod";
-import { authClient } from "../lib/auth-client";
-import { setFlash } from "../lib/flash";
-import { registrationSchema } from "../schemas/registration-schema";
-import { RegistrationFormState } from "../types/form-state";
 
 const initialState: RegistrationFormState = {
   value: {},
 };
 
 export default function RegistrationForm() {
+  return (
+    <ResetState>
+      <RegistrationFormInner />
+    </ResetState>
+  );
+}
+
+function RegistrationFormInner() {
   const router = useRouter();
   const handleSignUp = async (
     _initialState: RegistrationFormState,
@@ -68,18 +77,20 @@ export default function RegistrationForm() {
       }
 
       return {
-        message: "Une erreur est survenue lors de l'inscripition",
+        message: "Une erreur est survenue lors de l'inscription",
         value: { ...values, acceptTerms },
       };
     }
     await setFlash("success", "Félicitation, votre compte a été créé");
     router.push("/");
+    return { value: {} };
   };
 
   const [state, formAction, pending] = useActionState(
     handleSignUp,
     initialState,
   );
+
   return (
     <div className="content-center">
       <div className="text-2xl mb-5 text-center">MadaWheels</div>

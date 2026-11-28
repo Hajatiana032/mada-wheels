@@ -1,52 +1,74 @@
 "use client";
+import { authClient } from "@/app/lib/auth-client";
+import { LoginSchema } from "@/app/schemas/login-schema";
+import { LoginFormState } from "@/app/state/login-form-state";
+import ResetState from "@/app/ui/reset-state";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { z } from "zod";
-import { authClient } from "../lib/auth-client";
-import { LoginSchema } from "../schemas/login-schema";
-import { LoginFormState } from "../types/form-state";
 
 const initialState: LoginFormState = { value: {} };
 
-const handleSignIn = async (
-  _initialState: LoginFormState,
-  formData: FormData,
-): Promise<LoginFormState> => {
-  const values = { email: formData.get("email") as string };
-  const validatedFields = LoginSchema.safeParse({
-    email: formData.get("email"),
-    password: formData.get("password"),
-  });
-
-  if (!validatedFields.success) {
-    return {
-      errors: z.flattenError(validatedFields.error).fieldErrors,
-      value: values,
-    };
-  }
-
-  const { email, password } = validatedFields.data;
-  const { error } = await authClient.signIn.email({
-    email: email,
-    password: password,
-    callbackURL: "/",
-  });
-
-  if (error) {
-    if (error.code === "INVALID_EMAIL_OR_PASSWORD") {
-      return { invalidCredentials: "Identifiant invalide" };
-    }
-
-    return {
-      message: "Une erreur est survenue lors de la tentative de connexion",
-      value: values,
-    };
-  }
-};
-
 export default function LoginForm() {
+  return (
+    <ResetState>
+      <LoginFormInner />
+    </ResetState>
+  );
+}
+
+function LoginFormInner() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const rawCallbackUrl = searchParams.get("callbackUrl");
+
+  const callbackUrl =
+    rawCallbackUrl?.startsWith("/") && !rawCallbackUrl.startsWith("//")
+      ? rawCallbackUrl
+      : "/";
+
   const [password, setPassword] = useState<string>("");
   const [passwordType, setPasswordType] = useState<string>("password");
+
+  const handleSignIn = async (
+    _initialState: LoginFormState,
+    formData: FormData,
+  ): Promise<LoginFormState> => {
+    const values = { email: formData.get("email") as string };
+    const validatedFields = LoginSchema.safeParse({
+      email: formData.get("email"),
+      password: formData.get("password"),
+    });
+
+    if (!validatedFields.success) {
+      return {
+        errors: z.flattenError(validatedFields.error).fieldErrors,
+        value: values,
+      };
+    }
+
+    const { email, password } = validatedFields.data;
+    const { error } = await authClient.signIn.email({
+      email: email,
+      password: password,
+    });
+
+    if (error) {
+      if (error.code === "INVALID_EMAIL_OR_PASSWORD") {
+        return { invalidCredentials: "Identifiant invalide", value: values };
+      }
+
+      return {
+        message: "Une erreur est survenue lors de la tentative de connexion",
+        value: values,
+      };
+    }
+
+    router.replace(callbackUrl);
+    router.refresh();
+  };
+
   const [state, formAction, pending] = useActionState(
     handleSignIn,
     initialState,

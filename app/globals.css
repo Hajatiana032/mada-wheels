@@ -42,10 +42,14 @@
   --noise: 0;
 }
 
-.input {
-  @apply focus:outline-0;
+.input,
+.select {
+  @apply focus:outline-0!;
 }
 
 h1 {
-  @apply text-3xl!;
+  @apply text-2xl!;
+}
+h2 {
+  @apply text-xl;
 }

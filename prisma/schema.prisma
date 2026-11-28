@@ -25,8 +25,10 @@ model User {
 
   firstname String
   lastname  String?
-  phone     String  @unique
-  role      String? @default("user")
+  phone     String    @unique
+  role      String?   @default("user")
+  rides     Ride[]    @relation("DriverRides")
+  bookings  Booking[] @relation("PassengerBookings")
 
   @@unique([email])
   @@map("user")
@@ -78,4 +80,67 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+enum RideStatus {
+  PUBLISHED
+  CANCELLED
+  COMPLETED
+}
+
+enum VehicleType {
+  CITY_CAR
+  SEDAN
+  SUV
+  MINIVAN
+  MINIBUS
+  OTHER
+}
+
+model Ride {
+  id              String     @id @default(cuid())
+  driverId        String
+  driver          User       @relation("DriverRides", fields: [driverId], references: [id], onDelete: Restrict)
+  originCity      String     @db.VarChar(120)
+  destinationCity String     @db.VarChar(120)
+  departureAt     DateTime
+  seatsTotal      Int
+  pricePerSeat    Int
+  description     String?    @db.Text
+  status          RideStatus @default(PUBLISHED)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  bookings        Booking[]
+
+  vehicleType  VehicleType @default(SEDAN)
+  vehicleBrand String?     @db.VarChar(60)
+  vehicleModel String?     @db.VarChar(60)
+  vehicleColor String?     @db.VarChar(40)
+
+  @@index([originCity, destinationCity, departureAt, status])
+  @@index([driverId, departureAt])
+}
+
+enum BookingStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+}
+
+model Booking {
+  id          String        @id @default(cuid())
+  rideId      String
+  passengerId String
+  ride        Ride          @relation(fields: [rideId], references: [id], onDelete: Restrict)
+  passenger   User          @relation("PassengerBookings", fields: [passengerId], references: [id], onDelete: Restrict)
+  seats       Int           @default(1)
+  status      BookingStatus @default(PENDING)
+  message     String?       @db.Text
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([rideId, passengerId])
+  @@index([passengerId, status])
+  @@index([rideId, status])
 }

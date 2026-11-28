@@ -3,8 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ReactNode, useRef } from "react";
 import { authClient } from "../lib/auth-client";
-import { getInitials } from "../utils/initials";
-import Menu from "./menu";
+import { MenuCenter, MenuRight } from "./menu";
 
 type NavbarProps = {
   children: ReactNode;
@@ -20,7 +19,6 @@ export default function Navbar({ children }: NavbarProps) {
       sidebarRef.current.checked = false;
     }
   };
-
   const handleSignOut = async () => {
     await authClient.signOut({
       fetchOptions: {
@@ -46,52 +44,27 @@ export default function Navbar({ children }: NavbarProps) {
             <div className="navbar-start">
               <div className="font-semibold text-2xl">MadaWheels</div>
             </div>
-            <div className="hidden md:flex navbar-center">
+            <div className="hidden navbar-center lg:flex">
               <ul className="menu menu-horizontal text-[16px]">
                 {/* Navbar menu content here */}
-                <Menu />
+                <MenuCenter
+                  handleClose={handleClose}
+                  handleSignOut={handleSignOut}
+                  user={user}
+                />
               </ul>
             </div>
-            <div className="navbar-end hidden md:flex">
-              {isPending ? (
-                <span className="skeleton skeleton-text">Chargement...</span>
-              ) : user ? (
-                <div className="space-x-1">
-                  <Link href="/" className="btn btn-outline btn-success">
-                    Publier un trajet
-                  </Link>
-                  <div className="dropdown dropdown-end">
-                    <div
-                      tabIndex={0}
-                      className="btn btn-soft btn-success btn-circle"
-                    >
-                      {getInitials(user.name)}
-                    </div>
-                    <ul
-                      tabIndex={-1}
-                      className="menu dropdown-content bg-base-100 rounded-box z-1 w-56 p-2 shadow-sm"
-                    >
-                      <li>
-                        <button
-                          onClick={handleSignOut}
-                          className="btn btn-error"
-                        >
-                          Se déconnecter
-                        </button>
-                      </li>
-                      <li>
-                        <a>Item 2</a>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              ) : (
-                <Link href="/connexion" className="btn btn-outline btn-success">
-                  Connexion
-                </Link>
-              )}
+            <div className="navbar-end hidden lg:flex">
+              <ul className="menu menu-horizontal space-x-2">
+                <MenuRight
+                  isPending={isPending}
+                  handleClose={handleClose}
+                  handleSignOut={handleSignOut}
+                  user={user}
+                />
+              </ul>
             </div>
-            <div className="navbar-end flex md:hidden">
+            <div className="navbar-end flex lg:hidden space-x-2">
               <label
                 htmlFor="my-drawer-2"
                 aria-label="open sidebar"
@@ -116,40 +89,20 @@ export default function Navbar({ children }: NavbarProps) {
             <Link href={"/"} onClick={handleClose}>
               MadaWheels
             </Link>
-            <button className="btn btn-circle btn-sm" onClick={handleClose}>
-              <i className="fa-solid fa-close"></i>
-            </button>
+            <div>
+              <button className="btn btn-circle btn-sm" onClick={handleClose}>
+                <i className="fa-solid fa-close"></i>
+              </button>
+            </div>
           </div>
           {/* Sidebar content here */}
-          <Menu handleClose={handleClose} />
-          {isPending ? (
-            <span className="skeleton skeleton-text text-center">
-              Chargement...
-            </span>
-          ) : (
-            <li>
-              {user ? (
-                <button
-                  onClick={() => {
-                    handleSignOut();
-                    handleClose();
-                  }}
-                  className="btn btn-error"
-                  aria-label="close menu"
-                >
-                  Se déconnecter
-                </button>
-              ) : (
-                <Link
-                  href="/connexion"
-                  onClick={handleClose}
-                  className="btn btn-outline btn-success"
-                >
-                  Connexion
-                </Link>
-              )}
-            </li>
-          )}
+          <MenuCenter
+            user={user}
+            mobile={true}
+            isPending={isPending}
+            handleSignOut={handleSignOut}
+            handleClose={handleClose}
+          />
         </ul>
       </div>
     </div>
