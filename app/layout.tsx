@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Roboto } from "next/font/google";
+import { Suspense } from "react";
 import { Toaster } from "sonner";
 import "./globals.css";
 import Navbar from "./ui/navbar";
@@ -27,8 +28,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           closeButton
           className="text-center"
         />
-        <Toast />
-        <Navbar>{children}</Navbar>
+        <Suspense fallback={null}>
+          <Toast />
+          <Navbar>{children}</Navbar>
+        </Suspense>
       </body>
     </html>
   );

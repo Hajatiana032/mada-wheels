@@ -5,12 +5,7 @@ import { DateTime } from "luxon";
 import Link from "next/link";
 import { connection } from "next/server";
 import type { SearchParams } from "../page";
-
-const options = [
-  { value: "", label: "Départ le plus tôt" },
-  { value: "", label: "Prix croissant" },
-  { value: "", label: "Prix décroissant" },
-];
+import SortSelect from "./sort-select";
 
 export const vehicleTypes = [
   { value: "CITY_CAR", label: "Citadine" },
@@ -34,11 +29,24 @@ export async function RideResult({
 }) {
   await connection();
   const params = await searchParams;
+
+  const sort = params?.sort;
+  const orderBy =
+    sort === "price-asc"
+      ? { pricePerSeat: "asc" as const }
+      : sort === "price-desc"
+        ? { pricePerSeat: "desc" as const }
+        : { departureAt: "asc" as const };
+
   const requestedSeats = Math.max(
     1,
     Number.parseInt(params?.places ?? "1", 10) || 1,
   );
-
+  const selectedVehicleTypes = Array.isArray(params?.vehicleType)
+    ? params.vehicleType
+    : params?.vehicleType
+      ? [params.vehicleType]
+      : [];
   const rides = await prisma.ride.findMany({
     include: {
       driver: true,
@@ -60,8 +68,16 @@ export async function RideResult({
         : {
             gte: DateTime.now().setZone("Indian/Antananarivo").toJSDate(),
           },
+      ...(params?.maxPrice?.trim() && {
+        pricePerSeat: { lte: parseInt(`${params.maxPrice}`) },
+      }),
+      ...(selectedVehicleTypes.length > 0 && {
+        vehicleType: {
+          in: selectedVehicleTypes as VehicleType[],
+        },
+      }),
     },
-    orderBy: { departureAt: "asc" },
+    orderBy,
   });
   const availableRides = rides
     .map((ride) => {
@@ -75,13 +91,7 @@ export async function RideResult({
 
   return (
     <div>
-      <select name="" id="" className="select select-neutral w-full">
-        {options.map((option) => (
-          <option key={option.label} value="">
-            {option.label}
-          </option>
-        ))}
-      </select>
+      <SortSelect />
       <h3 className="font-semibold mt-5">Trajets trouvés</h3>
       {availableRides.length === 0 && (
         <div className="alert alert-error justify-center">

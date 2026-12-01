@@ -16,4 +16,4 @@ export async function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/publier/:path*"] };
+export const config = { matcher: ["/publier/:path*", "/mes-trajets/:path*"] };
