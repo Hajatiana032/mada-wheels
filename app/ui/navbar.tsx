@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ReactNode, useRef } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
+import { getUnreadNotificationCount } from "../actions/notification-actions";
 import { authClient } from "../lib/auth-client";
 import { MenuCenter, MenuRight } from "./menu";
 
@@ -12,6 +13,30 @@ export default function Navbar({ children }: NavbarProps) {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const user = session?.user;
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    if (!user) {
+      setUnreadCount(0);
+      return;
+    }
+
+    let active = true;
+
+    const loadNotifications = async () => {
+      const count = await getUnreadNotificationCount();
+
+      if (active) {
+        setUnreadCount(count);
+      }
+    };
+
+    loadNotifications();
+
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
 
   const sidebarRef = useRef<HTMLInputElement>(null);
   const handleClose = () => {
@@ -55,6 +80,21 @@ export default function Navbar({ children }: NavbarProps) {
               </ul>
             </div>
             <div className="navbar-end hidden lg:flex">
+              {user && (
+                <Link
+                  href="/notifications"
+                  className="btn btn-soft btn-circle relative"
+                  aria-label="Notifications"
+                >
+                  <i className="fa-regular fa-bell text-xl"></i>
+
+                  {unreadCount > 0 && (
+                    <span className="badge badge-error badge-xs absolute top-1 right-1">
+                      {unreadCount > 99 ? "99+" : unreadCount}
+                    </span>
+                  )}
+                </Link>
+              )}
               <ul className="menu menu-horizontal space-x-2">
                 <MenuRight
                   isPending={isPending}
@@ -95,6 +135,7 @@ export default function Navbar({ children }: NavbarProps) {
               </button>
             </div>
           </div>
+
           {/* Sidebar content here */}
           <MenuCenter
             user={user}
@@ -102,6 +143,7 @@ export default function Navbar({ children }: NavbarProps) {
             isPending={isPending}
             handleSignOut={handleSignOut}
             handleClose={handleClose}
+            unreadCount={unreadCount}
           />
         </ul>
       </div>

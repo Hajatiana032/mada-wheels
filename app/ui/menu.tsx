@@ -10,6 +10,7 @@ type MenuProps = {
   handleClose: () => void;
   handleSignOut: () => void;
   mobile?: boolean;
+  unreadCount?: number;
 };
 
 export function MenuCenter({
@@ -18,6 +19,7 @@ export function MenuCenter({
   handleClose,
   handleSignOut,
   mobile,
+  unreadCount = 0,
 }: MenuProps) {
   const pathname = usePathname();
   const className = (href: string) =>
@@ -87,7 +89,13 @@ export function MenuCenter({
             className={className(link.href)}
           >
             {mobile && <i className={link.icon} />}
-            {link.label}
+            <span>{link.label}</span>
+
+            {link.href === "/notifications" && unreadCount > 0 && (
+              <span className="badge badge-error badge-sm">
+                {unreadCount > 99 ? "99+" : unreadCount}
+              </span>
+            )}
           </Link>
         </li>
       ))}
@@ -147,15 +155,6 @@ export function MenuRight({ user, isPending, handleSignOut }: MenuProps) {
       <li>
         <Link href={"/tableau-de-bord"} className="btn btn-success">
           Tableau de bord
-        </Link>
-      </li>
-      <li>
-        <Link
-          href={"/notifications"}
-          aria-label="Notifications"
-          className="btn btn-circle"
-        >
-          <i className="fa-regular fa-bell"></i>
         </Link>
       </li>
       <li className="dropdown dropdown-end">
