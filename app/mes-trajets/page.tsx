@@ -46,7 +46,7 @@ async function MyRidesContent() {
       {rides.length === 0 ? (
         <div className="alert alert-info">
           Vous n'avez pas encore publié de trajet.
-          <Link href="/publier" className="link link-success">
+          <Link href="/publier" className="link">
             Publier un trajet
           </Link>
         </div>
@@ -62,6 +62,10 @@ async function MyRidesContent() {
             ).length;
 
             const seatsAvailable = ride.seatsTotal - acceptedSeats;
+
+            const acceptedBookings = ride.bookings.filter(
+              (booking) => booking.status === "ACCEPTED",
+            ).length;
 
             return (
               <div key={ride.id} className="card card-border shadow">
@@ -98,6 +102,10 @@ async function MyRidesContent() {
                       <i className="fa-solid fa-clock me-1"></i>
                       {pendingBookings} demande(s) en attente
                     </p>
+                    <p>
+                      <i className="fa-solid fa-circle-check text-success me-1"></i>
+                      {acceptedBookings} réservation(s) acceptée(s)
+                    </p>
                   </div>
 
                   <div className="card-actions justify-end">
@@ -106,6 +114,19 @@ async function MyRidesContent() {
                       className="btn btn-outline btn-sm"
                     >
                       Voir le trajet
+                    </Link>
+
+                    <Link
+                      href={`/mes-trajets/${ride.id}`}
+                      className="btn btn-success btn-sm"
+                    >
+                      <i className="fa-solid fa-users"></i>
+                      Gérer les demandes
+                      {pendingBookings > 0 && (
+                        <span className="badge badge-sm">
+                          {pendingBookings}
+                        </span>
+                      )}
                     </Link>
                   </div>
                 </div>

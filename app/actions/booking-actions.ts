@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { z } from "zod";
 import { auth } from "../lib/auth";
+import { createNotification } from "../lib/notification";
 import { prisma } from "../lib/prisma";
 import { BookingSchema } from "../schemas/booking-schema";
 import { BookingFormState } from "../state/booking-form-state";
@@ -38,7 +39,7 @@ export async function createBooking(
   }
 
   try {
-    await prisma.$transaction(
+    const bookingInfo = await prisma.$transaction(
       async (tx) => {
         const ride = await tx.ride.findUnique({
           where: { id: rideId },
@@ -51,15 +52,15 @@ export async function createBooking(
         });
 
         if (!ride) {
-          throw new Error("TRAJET_INTROUVABLE");
+          throw new Error("RIDE_NOT_FOUND");
         }
 
         if (ride.driverId === session.user.id) {
-          throw new Error("PROPRE_TRAJET");
+          throw new Error("OWN_RIDE");
         }
 
         if (ride.status !== "PUBLISHED" || ride.departureAt <= new Date()) {
-          throw new Error("TRAJET_NON_DISPONIBLE");
+          throw new Error("NON_AVAILABLE_RIDE");
         }
 
         const seatsAvailable =
@@ -67,7 +68,7 @@ export async function createBooking(
           ride.bookings.reduce((total, booking) => total + booking.seats, 0);
 
         if (validatedFields.data.seats > seatsAvailable) {
-          throw new Error("PLACES_INSUFFISANTES");
+          throw new Error("INSUFFICIENT_PLACES");
         }
 
         const existingBooking = await tx.booking.findUnique({
@@ -83,7 +84,7 @@ export async function createBooking(
           existingBooking?.status === "PENDING" ||
           existingBooking?.status === "ACCEPTED"
         ) {
-          throw new Error("RESERVATION_EXISTANTE");
+          throw new Error("EXISTING_BOOKING");
         }
 
         if (existingBooking) {
@@ -105,12 +106,24 @@ export async function createBooking(
             },
           });
         }
+
+        return {
+          driverId: ride.driverId,
+          originCity: ride.originCity,
+          destinationCity: ride.destinationCity,
+        };
       },
       {
         isolationLevel: "Serializable",
       },
     );
 
+    await createNotification({
+      userId: bookingInfo.driverId,
+      type: "BOOKING_REQUEST",
+      title: "Nouvelle demande de réservation",
+      message: `Un passager souhaite réserver ${validatedFields.data.seats} place(s) pour votre trajet ${bookingInfo.originCity} → ${bookingInfo.destinationCity}.`,
+    });
     return {
       success: true,
       message: "Votre demande de réservation a été envoyée.",
@@ -119,11 +132,11 @@ export async function createBooking(
   } catch (error) {
     if (error instanceof Error) {
       const messages: Record<string, string> = {
-        TRAJET_INTROUVABLE: "Ce trajet n'existe pas.",
-        PROPRE_TRAJET: "Vous ne pouvez pas réserver votre propre trajet.",
-        TRAJET_NON_DISPONIBLE: "Ce trajet n'est plus disponible.",
-        PLACES_INSUFFISANTES: "Il ne reste pas assez de places disponibles.",
-        RESERVATION_EXISTANTE:
+        RIDE_NOT_FOUND: "Ce trajet n'existe pas.",
+        OWN_RIDE: "Vous ne pouvez pas réserver votre propre trajet.",
+        NON_AVAILABLE_RIDE: "Ce trajet n'est plus disponible.",
+        INSUFFICIENT_PLACES: "Il ne reste pas assez de places disponibles.",
+        EXISTING_BOOKING:
           "Vous avez déjà une demande ou une réservation acceptée pour ce trajet.",
       };
 
@@ -172,7 +185,7 @@ export async function updateBookingStatus(
   }
 
   try {
-    await prisma.$transaction(
+    const bookingInfo = await prisma.$transaction(
       async (tx) => {
         const booking = await tx.booking.findUnique({
           where: { id: bookingId },
@@ -189,15 +202,15 @@ export async function updateBookingStatus(
         });
 
         if (!booking) {
-          throw new Error("RESERVATION_INTROUVABLE");
+          throw new Error("BOOKING_NOT_FOUND");
         }
 
         if (booking.ride.driverId !== session.user.id) {
-          throw new Error("ACCES_REFUSE");
+          throw new Error("ACCESS_DENIED");
         }
 
         if (booking.status !== "PENDING") {
-          throw new Error("DEMANDE_DEJA_TRAITEE");
+          throw new Error("REQUEST_ALREADY_PROCESSED");
         }
 
         if (status === "ACCEPTED") {
@@ -205,7 +218,7 @@ export async function updateBookingStatus(
             booking.ride.status !== "PUBLISHED" ||
             booking.ride.departureAt <= new Date()
           ) {
-            throw new Error("TRAJET_NON_DISPONIBLE");
+            throw new Error("RIDE_NOT_AVAILABLE");
           }
 
           const seatsAvailable =
@@ -216,19 +229,35 @@ export async function updateBookingStatus(
             );
 
           if (booking.seats > seatsAvailable) {
-            throw new Error("PLACES_INSUFFISANTES");
+            throw new Error("INSUFFICIENT_PLACES");
           }
         }
-
         await tx.booking.update({
           where: { id: bookingId },
           data: { status },
         });
+
+        return {
+          passengerId: booking.passengerId,
+          originCity: booking.ride.originCity,
+          destinationCity: booking.ride.destinationCity,
+        };
       },
       {
         isolationLevel: "Serializable",
       },
     );
+
+    await createNotification({
+      userId: bookingInfo.passengerId,
+      type: status === "ACCEPTED" ? "BOOKING_ACCEPTED" : "BOOKING_REJECTED",
+      title:
+        status === "ACCEPTED" ? "Réservation acceptée" : "Réservation refusée",
+      message:
+        status === "ACCEPTED"
+          ? `Votre réservation pour ${bookingInfo.originCity} → ${bookingInfo.destinationCity} a été acceptée.`
+          : `Votre réservation pour ${bookingInfo.originCity} → ${bookingInfo.destinationCity} a été refusée.`,
+    });
 
     return {
       success: true,
@@ -240,11 +269,11 @@ export async function updateBookingStatus(
   } catch (error) {
     if (error instanceof Error) {
       const messages: Record<string, string> = {
-        RESERVATION_INTROUVABLE: "Cette réservation n'existe pas.",
-        ACCES_REFUSE: "Vous ne pouvez pas modifier cette réservation.",
-        DEMANDE_DEJA_TRAITEE: "Cette demande a déjà été traitée.",
-        TRAJET_NON_DISPONIBLE: "Ce trajet n'est plus disponible.",
-        PLACES_INSUFFISANTES:
+        BOOKING_NOT_FOUND: "Cette réservation n'existe pas.",
+        ACCESS_DENIED: "Vous ne pouvez pas modifier cette réservation.",
+        REQUEST_ALREADY_PROCESSED: "Cette demande a déjà été traitée.",
+        RIDE_NOT_AVAILABLE: "Ce trajet n'est plus disponible.",
+        INSUFFICIENT_PLACES:
           "Il ne reste pas assez de places pour accepter cette demande.",
       };
 
@@ -257,6 +286,111 @@ export async function updateBookingStatus(
     }
 
     console.error("Erreur de modification de réservation :", error);
+
+    return {
+      success: false,
+      message: "Une erreur est survenue. Veuillez réessayer.",
+    };
+  }
+}
+
+type BookingCancellation = {
+  success: boolean;
+  message: string;
+};
+
+export async function cancelBooking(
+  bookingId: string,
+): Promise<BookingCancellation> {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session?.user) {
+    return {
+      success: false,
+      message: "Vous devez être connecté.",
+    };
+  }
+
+  try {
+    const bookingInfo = await prisma.$transaction(
+      async (tx) => {
+        const booking = await tx.booking.findUnique({
+          where: { id: bookingId },
+          include: {
+            ride: {
+              select: {
+                departureAt: true,
+                driverId: true,
+                originCity: true,
+                destinationCity: true,
+              },
+            },
+          },
+        });
+
+        if (!booking) {
+          throw new Error("BOOKING_NOT_FOUND");
+        }
+
+        if (booking.passengerId !== session.user.id) {
+          throw new Error("ACCESS_DENIED");
+        }
+
+        if (booking.status !== "PENDING" && booking.status !== "ACCEPTED") {
+          throw new Error("NON_CANCELLABLE_BOOKING");
+        }
+
+        if (booking.ride.departureAt <= new Date()) {
+          throw new Error("DEPARTURE_INVALID");
+        }
+
+        await tx.booking.update({
+          where: { id: bookingId },
+          data: { status: "CANCELLED" },
+        });
+
+        return {
+          driverId: booking.ride.driverId,
+          originCity: booking.ride.originCity,
+          destinationCity: booking.ride.destinationCity,
+        };
+      },
+      {
+        isolationLevel: "Serializable",
+      },
+    );
+
+    await createNotification({
+      userId: bookingInfo.driverId,
+      type: "BOOKING_CANCELLED",
+      title: "Réservation annulée",
+      message: `Un passager a annulé sa réservation pour votre trajet ${bookingInfo.originCity} → ${bookingInfo.destinationCity}.`,
+    });
+
+    return {
+      success: true,
+      message: "Votre réservation a été annulée.",
+    };
+  } catch (error) {
+    if (error instanceof Error) {
+      const messages: Record<string, string> = {
+        BOOKING_NOT_FOUND: "Cette réservation n'existe pas.",
+        ACCESS_DENIED: "Vous ne pouvez pas annuler cette réservation.",
+        NON_CANCELLABLE_BOOKING: "Cette réservation ne peut plus être annulée.",
+        DEPARTURE_INVALID: "Le départ du trajet a déjà eu lieu.",
+      };
+
+      if (messages[error.message]) {
+        return {
+          success: false,
+          message: messages[error.message],
+        };
+      }
+    }
+
+    console.error("Erreur d'annulation :", error);
 
     return {
       success: false,
