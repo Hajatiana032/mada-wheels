@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ReactNode, useEffect, useRef, useState } from "react";
-import { getUnreadNotificationCount } from "../actions/notification-actions";
+import { getUnreadNotificationCount } from "../actions/notifications-actions";
 import { authClient } from "../lib/auth-client";
 import { MenuCenter, MenuRight } from "./menu";
 
@@ -24,17 +24,24 @@ export default function Navbar({ children }: NavbarProps) {
     let active = true;
 
     const loadNotifications = async () => {
-      const count = await getUnreadNotificationCount();
+      try {
+        const count = await getUnreadNotificationCount();
 
-      if (active) {
-        setUnreadCount(count);
+        if (active) {
+          setUnreadCount(count);
+        }
+      } catch (error) {
+        console.error("Erreur de récupération des notifications :", error);
       }
     };
 
     loadNotifications();
 
+    const interval = setInterval(loadNotifications, 15000);
+
     return () => {
       active = false;
+      clearInterval(interval);
     };
   }, [user?.id]);
 
@@ -76,6 +83,7 @@ export default function Navbar({ children }: NavbarProps) {
                   handleClose={handleClose}
                   handleSignOut={handleSignOut}
                   user={user}
+                  unreadCount={unreadCount}
                 />
               </ul>
             </div>
@@ -101,6 +109,7 @@ export default function Navbar({ children }: NavbarProps) {
                   handleClose={handleClose}
                   handleSignOut={handleSignOut}
                   user={user}
+                  unreadCount={unreadCount}
                 />
               </ul>
             </div>

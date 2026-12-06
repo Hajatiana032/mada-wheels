@@ -148,6 +148,7 @@ export function MenuCenter({
 }
 
 export function MenuRight({ user, isPending, handleSignOut }: MenuProps) {
+  const pathname = usePathname();
   return isPending ? (
     <span className="loading loading-dots loading-md" />
   ) : user ? (
@@ -170,7 +171,10 @@ export function MenuRight({ user, isPending, handleSignOut }: MenuProps) {
           className="dropdown-content menu bg-base-100 rounded-xl z-1 w-52 p-2 mt-5 space-y-2 shadow-lg"
         >
           <li>
-            <Link href="/mon-profil">
+            <Link
+              href="/mon-profil"
+              className={`${pathname.startsWith("/mon-profil") && "link-success font-semibold"}`}
+            >
               <i className="fa-regular fa-user" />
               Mon profil
             </Link>
