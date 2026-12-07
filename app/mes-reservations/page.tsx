@@ -73,7 +73,7 @@ async function MyBookingsContent() {
         <div className="alert alert-info">
           <i className="fa-solid fa-circle-info" />
           <span>Vous n'avez pas encore effectué de réservation.</span>
-          <Link href="/rechercher" className="link link-success">
+          <Link href="/rechercher" className="link">
             Rechercher un trajet
           </Link>
         </div>
@@ -85,8 +85,14 @@ async function MyBookingsContent() {
             return (
               <div key={booking.id} className="card card-border shadow">
                 <div className="card-body space-y-3">
-                  <div className="flex justify-between gap-3">
-                    <h2 className="font-bold text-lg">
+                  {booking.ride.status === "CANCELLED" && (
+                    <div className="alert alert-warning justify-center">
+                      <i className="fa-solid fa-circle-info" />
+                      Ce trajet a été annulé par le conducteur.
+                    </div>
+                  )}
+                  <div className="flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                    <h2 className="min-w-0 break-all text-lg font-bold">
                       {booking.ride.originCity} → {booking.ride.destinationCity}
                     </h2>
 
@@ -108,6 +114,16 @@ async function MyBookingsContent() {
                       timeZone: "Indian/Antananarivo",
                     })}
                   </p>
+                  <p className="text-sm text-base-content/60">
+                    Statut du trajet :{" "}
+                    {booking.ride.status === "PUBLISHED" ? (
+                      <span className="badge badge-success">Publié</span>
+                    ) : booking.ride.status === "CANCELLED" ? (
+                      <span className="badge badge-error">Annulé</span>
+                    ) : (
+                      <span className="badge badge-neutral">Terminé</span>
+                    )}
+                  </p>
 
                   <div className="space-y-1 text-sm">
                     <p>
@@ -127,7 +143,7 @@ async function MyBookingsContent() {
                   </div>
 
                   <div className="bg-base-200 rounded-lg p-3 space-y-2">
-                    <div className="flex justify-between text-sm">
+                    <div className="flex flex-wrap justify-between gap-2 text-sm">
                       <span>Prix par place</span>
                       <span>
                         {booking.ride.pricePerSeat.toLocaleString("fr")} Ar
@@ -136,7 +152,7 @@ async function MyBookingsContent() {
 
                     <div className="divider my-0" />
 
-                    <div className="flex justify-between font-bold">
+                    <div className="flex flex-wrap justify-between gap-2 font-bold">
                       <span>Prix total</span>
                       <span className="text-success">
                         {totalPrice.toLocaleString("fr")} Ar
@@ -144,7 +160,7 @@ async function MyBookingsContent() {
                     </div>
                   </div>
 
-                  <div className="card-actions justify-end">
+                  <div className="card-actions flex-col sm:flex-row sm:justify-end">
                     {booking.status === "PENDING" ||
                     booking.status === "ACCEPTED"
                       ? booking.ride.departureAt > new Date() && (
@@ -154,7 +170,7 @@ async function MyBookingsContent() {
 
                     <Link
                       href={`/trajets/${booking.ride.id}`}
-                      className="btn btn-outline btn-sm"
+                      className="btn btn-outline btn-sm w-full sm:w-auto"
                     >
                       Voir le trajet
                     </Link>

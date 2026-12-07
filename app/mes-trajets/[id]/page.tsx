@@ -85,7 +85,7 @@ async function MyRideContent({ params }: Props) {
             timeZone: "Indian/Antananarivo",
           })}
         </p>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
           <span
             className={`badge ${
               ride.status === "PUBLISHED"
@@ -109,7 +109,7 @@ async function MyRideContent({ params }: Props) {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="card card-border shadow">
           <div className="card-body">
             <i className="fa-solid fa-users text-success text-xl" />
@@ -139,10 +139,10 @@ async function MyRideContent({ params }: Props) {
           ride.bookings.map((booking) => (
             <div key={booking.id} className="card card-border shadow">
               <div className="card-body space-y-3">
-                <div className="flex justify-between items-center gap-3">
+                <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h3 className="font-bold">
-                      {booking.passenger.firstname} {booking.passenger.name}
+                    <h3 className="font-bold break-all">
+                      {booking.passenger.name}
                     </h3>
 
                     <p className="text-sm text-base-content/60">
@@ -169,7 +169,7 @@ async function MyRideContent({ params }: Props) {
                   </span>
                 </div>
 
-                <div className="flex flex-wrap gap-4 text-sm">
+                <div className="flex flex-col gap-2 text-sm sm:flex-row sm:flex-wrap sm:gap-4">
                   <p>
                     <i className="fa-solid fa-users me-1" />
                     {booking.seats} place(s) demandée(s)

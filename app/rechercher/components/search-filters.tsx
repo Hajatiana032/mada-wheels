@@ -8,8 +8,8 @@ export default function SearchFilters() {
   const router = useRouter();
 
   return (
-    <div className="card shadow">
-      <div className="card-body">
+    <div className="card w-full min-w-0 shadow">
+      <div className="card-body min-w-0 p-4 sm:p-5">
         <Form action="/rechercher">
           <label htmlFor="maxPrice">Prix maximum (Ariary)</label>
           {["originCity", "destinationCity", "date", "places"].map((name) => {
@@ -23,12 +23,12 @@ export default function SearchFilters() {
             name="maxPrice"
             id="maxPrice"
             defaultValue={searchParams.get("maxPrice") ?? ""}
-            className="input input-neutral"
-            placeholder="Ex: 30 000"
+            className="input input-neutral w-full min-w-0 mt-2"
+            placeholder="Ex : 30000"
           />
           <div className="mt-3">
             <label>Type de véhicule</label>
-            <div className="space-y-2 flex-col">
+            <div className="mt-3 flex flex-col gap-3">
               {vehicleTypes.map((vehicleType) => (
                 <div key={vehicleType.label}>
                   <label htmlFor={vehicleType.label}>
@@ -48,7 +48,7 @@ export default function SearchFilters() {
               ))}
             </div>
           </div>
-          <div className="card-actions space-y-1 mt-2">
+          <div className="card-actions mt-4 flex-col gap-2">
             <button type="submit" className="btn btn-success w-full">
               Appliquer
             </button>

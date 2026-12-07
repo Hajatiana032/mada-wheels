@@ -43,10 +43,10 @@ export default function BookingActions({ bookingId, disabled }: Props) {
   }
 
   return (
-    <div className="card-actions justify-end">
+    <div className="card-actions flex-col sm:flex-row sm:justify-end">
       <button
         type="button"
-        className="btn btn-success btn-sm"
+        className="btn btn-success btn-sm w-full sm:w-auto"
         disabled={isPending || disabled}
         onClick={() => handleStatusUpdate("ACCEPTED")}
       >
@@ -60,11 +60,15 @@ export default function BookingActions({ bookingId, disabled }: Props) {
 
       <button
         type="button"
-        className="btn btn-error btn-outline btn-sm"
+        className="btn btn-error btn-outline btn-sm w-full sm:w-auto"
         disabled={isPending || disabled}
         onClick={() => handleStatusUpdate("REJECTED")}
       >
-        <i className="fa-solid fa-xmark" />
+        {isPending ? (
+          <span className="loading loading-spinner loading-xs" />
+        ) : (
+          <i className="fa-solid fa-xmark" />
+        )}
         Refuser
       </button>
     </div>

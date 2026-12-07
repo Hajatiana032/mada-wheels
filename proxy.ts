@@ -22,5 +22,6 @@ export const config = {
     "/mes-trajets/:path*",
     "/notifications/:path",
     "/mon-profil/:path",
+    "/tableau-de-bord/:path",
   ],
 };

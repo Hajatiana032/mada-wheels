@@ -42,7 +42,7 @@ export default function BookingCancelButton({ bookingId }: Props) {
   return (
     <button
       type="button"
-      className="btn btn-error btn-outline btn-sm"
+      className="btn btn-outline btn-error btn-sm w-full sm:w-auto"
       onClick={handleCancel}
       disabled={isPending}
     >

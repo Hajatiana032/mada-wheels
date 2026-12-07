@@ -87,7 +87,7 @@ export default function Navbar({ children }: NavbarProps) {
                 />
               </ul>
             </div>
-            <div className="navbar-end hidden lg:flex">
+            <div className="navbar-end hidden lg:flex flex-nowrap items-center gap-2 min-w-0">
               {user && (
                 <Link
                   href="/notifications"
@@ -103,7 +103,7 @@ export default function Navbar({ children }: NavbarProps) {
                   )}
                 </Link>
               )}
-              <ul className="menu menu-horizontal space-x-2">
+              <ul className="menu menu-horizontal flex-nowrap items-center gap-2 p-0">
                 <MenuRight
                   isPending={isPending}
                   handleClose={handleClose}

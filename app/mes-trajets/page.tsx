@@ -67,15 +67,16 @@ async function MyRidesContent() {
               (booking) => booking.status === "ACCEPTED",
             ).length;
 
+            const status = getRideStatus(ride.status);
             return (
               <div key={ride.id} className="card card-border shadow">
                 <div className="card-body">
-                  <div className="flex justify-between gap-3">
-                    <h2 className="font-bold text-lg">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <h2 className="min-w-0 break-words text-lg font-bold">
                       {ride.originCity} → {ride.destinationCity}
                     </h2>
-                    <span className="badge badge-success badge-soft">
-                      {ride.status}
+                    <span className={`badge ${status.className} badge-soft`}>
+                      {status.label}
                     </span>
                   </div>
 
@@ -92,7 +93,7 @@ async function MyRidesContent() {
                     })}
                   </p>
 
-                  <div className="flex flex-wrap gap-4 text-sm">
+                  <div className="flex flex-col gap-2 text-sm sm:flex-row sm:flex-wrap sm:gap-4">
                     <p>
                       <i className="fa-solid fa-users me-1"></i>
                       {seatsAvailable} place(s) disponible(s)
@@ -108,17 +109,17 @@ async function MyRidesContent() {
                     </p>
                   </div>
 
-                  <div className="card-actions justify-end">
+                  <div className="card-actions flex-col sm:flex-row sm:justify-end">
                     <Link
                       href={`/trajets/${ride.id}`}
-                      className="btn btn-outline btn-sm"
+                      className="btn btn-outline btn-sm w-full sm:w-auto"
                     >
                       Voir le trajet
                     </Link>
 
                     <Link
                       href={`/mes-trajets/${ride.id}`}
-                      className="btn btn-success btn-sm"
+                      className="btn btn-success btn-sm w-full sm:w-auto"
                     >
                       <i className="fa-solid fa-users"></i>
                       Gérer les demandes
@@ -137,4 +138,32 @@ async function MyRidesContent() {
       )}
     </main>
   );
+}
+
+function getRideStatus(status: string) {
+  switch (status) {
+    case "PUBLISHED":
+      return {
+        label: "Publié",
+        className: "badge-success",
+      };
+
+    case "CANCELLED":
+      return {
+        label: "Annulé",
+        className: "badge-error",
+      };
+
+    case "COMPLETED":
+      return {
+        label: "Terminé",
+        className: "badge-neutral",
+      };
+
+    default:
+      return {
+        label: "Inconnu",
+        className: "badge-warning",
+      };
+  }
 }

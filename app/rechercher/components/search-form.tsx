@@ -13,33 +13,46 @@ export default function SearchForm() {
 function SearchFormInner() {
   return (
     <Form action="/rechercher">
-      <div className="grid md:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
         <div>
-          <label htmlFor="originCity">Départ</label>
+          <label htmlFor="originCity" className="label">
+            Départ
+          </label>
           <input
             type="text"
             name="originCity"
             id="originCity"
             required
-            className="input w-full"
+            className="input w-full min-w-0"
           />
         </div>
         <div>
-          <label htmlFor="destinationCity">Destination</label>
+          <label htmlFor="destinationCity" className="label">
+            Destination
+          </label>
           <input
             type="text"
             name="destinationCity"
             id="destinationCity"
             required
-            className="input w-full"
+            className="input w-full min-w-0"
           />
         </div>
         <div>
-          <label htmlFor="date">Date du trajet</label>
-          <input type="date" name="date" id="date" className="input w-full" />
+          <label htmlFor="date" className="label">
+            Date du trajet
+          </label>
+          <input
+            type="date"
+            name="date"
+            id="date"
+            className="input w-full min-w-0"
+          />
         </div>
         <div>
-          <label htmlFor="places">Nombre de places</label>
+          <label htmlFor="places" className="label">
+            Nombre de places
+          </label>
           <input
             type="number"
             name="places"
@@ -47,7 +60,7 @@ function SearchFormInner() {
             min={1}
             defaultValue={1}
             required
-            className="input w-full"
+            className="input w-full min-w-0"
           />
         </div>
       </div>

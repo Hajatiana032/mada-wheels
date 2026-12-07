@@ -90,7 +90,7 @@ export async function RideResult({
     .filter((ride) => ride.seatsAvailable >= requestedSeats);
 
   return (
-    <div>
+    <div className="w-full min-w-0">
       <SortSelect />
       <h3 className="font-semibold mt-5">Trajets trouvés</h3>
       {availableRides.length === 0 && (
@@ -98,7 +98,7 @@ export async function RideResult({
           Aucun trajet disponible.
         </div>
       )}
-      <div className="grid lg:grid-cols-2 lg:gap-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-3">
         {availableRides.map((ride) => {
           const vehicleInfo = [
             getVehicleTypeLabel(ride.vehicleType),
@@ -109,9 +109,9 @@ export async function RideResult({
           return (
             <div
               key={ride.id}
-              className="card card-border rounded-xl shadow-lg"
+              className="card card-border min-w-0 w-full overflow-hidden rounded-xl shadow-lg"
             >
-              <div className="card-body">
+              <div className="card-body min-w-0 p-4 sm:p-6">
                 <div className="flex justify-between">
                   <div className="badge badge-soft badge-success">
                     Disponible
@@ -126,13 +126,15 @@ export async function RideResult({
                   </div>
                 </div>
                 <div className="flex flex-col justify-center items-center space-y-2">
-                  <p className="text-lg font-semibold">{ride.originCity}</p>
+                  <p className="text-lg break-all font-semibold">
+                    {ride.originCity}
+                  </p>
                   <p className="text-sm text-accent/50">
                     <i className="fa-solid fa-location-dot text-success"></i>{" "}
                     Trajet direct
                     <i className="fa-solid fa-arrow-down"></i>
                   </p>
-                  <p className="text-lg font-semibold">
+                  <p className="text-lg break-all font-semibold">
                     {ride.destinationCity}
                   </p>
                   <p className="font-semibold">
@@ -151,13 +153,13 @@ export async function RideResult({
                       {getInitials(ride.driver.name)}
                     </div>
                     <div>
-                      <p className="text-lg">{ride.driver.name}</p>
+                      <p className="text-lg break-all">{ride.driver.name}</p>
                       <span className="text-accent/50">Conducteur</span>
                     </div>
                   </div>
                 </div>
                 <span className="divider"></span>
-                <div className="md:flex space-y-2 justify-between">
+                <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:justify-between">
                   <div>
                     <p className="text-lg font-semibold">
                       <i className="fa-solid fa-car-side me-2"></i>
@@ -178,7 +180,7 @@ export async function RideResult({
                   </div>
                 </div>
                 <span className="divider"></span>
-                <div className="flex justify-between items-center">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="text-accent/50">
                     Prix par place
                     <p className="text-success text-xl font-semibold">

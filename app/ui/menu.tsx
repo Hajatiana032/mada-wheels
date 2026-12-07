@@ -153,8 +153,11 @@ export function MenuRight({ user, isPending, handleSignOut }: MenuProps) {
     <span className="loading loading-dots loading-md" />
   ) : user ? (
     <>
-      <li>
-        <Link href={"/tableau-de-bord"} className="btn btn-success">
+      <li className="shrink-0">
+        <Link
+          href="/tableau-de-bord"
+          className="btn btn-success whitespace-nowrap"
+        >
           Tableau de bord
         </Link>
       </li>
@@ -162,7 +165,7 @@ export function MenuRight({ user, isPending, handleSignOut }: MenuProps) {
         <div
           tabIndex={0}
           role="button"
-          className="btn btn-soft btn-success btn-circle"
+          className="btn btn-soft btn-success btn-circle shrink-0"
         >
           {getInitials(user.name)}
         </div>
