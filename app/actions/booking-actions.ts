@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { auth } from "../lib/auth";
@@ -7,6 +8,15 @@ import { createNotification } from "../lib/notification";
 import { prisma } from "../lib/prisma";
 import { BookingSchema } from "../schemas/booking-schema";
 import { BookingFormState } from "../state/booking-form-state";
+
+function isTransactionConflict(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === "P2034"
+  );
+}
 
 export async function createBooking(
   rideId: string,
@@ -45,7 +55,11 @@ export async function createBooking(
           where: { id: rideId },
           include: {
             bookings: {
-              where: { status: "ACCEPTED" },
+              where: {
+                status: {
+                  in: ["PENDING", "ACCEPTED"],
+                },
+              },
               select: { seats: true },
             },
           },
@@ -124,12 +138,26 @@ export async function createBooking(
       title: "Nouvelle demande de réservation",
       message: `Un passager souhaite réserver ${validatedFields.data.seats} place(s) pour votre trajet ${bookingInfo.originCity} → ${bookingInfo.destinationCity}.`,
     });
+
+    revalidatePath(`/trajets/${rideId}`);
+    revalidatePath("/mes-reservations");
+    revalidatePath(`/mes-trajets/${rideId}`);
+    revalidatePath("/tableau-de-bord");
+    revalidatePath("/notifications");
+
     return {
       success: true,
       message: "Votre demande de réservation a été envoyée.",
       values,
     };
   } catch (error) {
+    if (isTransactionConflict(error)) {
+      return {
+        message:
+          "Les disponibilités viennent d'être modifiées. Veuillez réessayer.",
+        values,
+      };
+    }
     if (error instanceof Error) {
       const messages: Record<string, string> = {
         RIDE_NOT_FOUND: "Ce trajet n'existe pas.",
@@ -193,7 +221,11 @@ export async function updateBookingStatus(
             ride: {
               include: {
                 bookings: {
-                  where: { status: "ACCEPTED" },
+                  where: {
+                    status: {
+                      in: ["PENDING", "ACCEPTED"],
+                    },
+                  },
                   select: { seats: true },
                 },
               },
@@ -221,12 +253,13 @@ export async function updateBookingStatus(
             throw new Error("RIDE_NOT_AVAILABLE");
           }
 
-          const seatsAvailable =
-            booking.ride.seatsTotal -
+          const seatsAlreadyReserved =
             booking.ride.bookings.reduce(
               (total, item) => total + item.seats,
               0,
-            );
+            ) - booking.seats;
+
+          const seatsAvailable = booking.ride.seatsTotal - seatsAlreadyReserved;
 
           if (booking.seats > seatsAvailable) {
             throw new Error("INSUFFICIENT_PLACES");
@@ -238,6 +271,7 @@ export async function updateBookingStatus(
         });
 
         return {
+          rideId: booking.ride.id,
           passengerId: booking.passengerId,
           originCity: booking.ride.originCity,
           destinationCity: booking.ride.destinationCity,
@@ -259,6 +293,12 @@ export async function updateBookingStatus(
           : `Votre réservation pour ${bookingInfo.originCity} → ${bookingInfo.destinationCity} a été refusée.`,
     });
 
+    revalidatePath(`/trajets/${bookingInfo.rideId}`);
+    revalidatePath(`/mes-trajets/${bookingInfo.rideId}`);
+    revalidatePath("/mes-reservations");
+    revalidatePath("/tableau-de-bord");
+    revalidatePath("/notifications");
+
     return {
       success: true,
       message:
@@ -267,6 +307,13 @@ export async function updateBookingStatus(
           : "La réservation a été refusée.",
     };
   } catch (error) {
+    if (isTransactionConflict(error)) {
+      return {
+        success: false,
+        message:
+          "Les disponibilités viennent d'être modifiées. Veuillez réessayer.",
+      };
+    }
     if (error instanceof Error) {
       const messages: Record<string, string> = {
         BOOKING_NOT_FOUND: "Cette réservation n'existe pas.",
@@ -352,6 +399,7 @@ export async function cancelBooking(
         });
 
         return {
+          rideId: booking.rideId,
           driverId: booking.ride.driverId,
           originCity: booking.ride.originCity,
           destinationCity: booking.ride.destinationCity,
@@ -369,11 +417,24 @@ export async function cancelBooking(
       message: `Un passager a annulé sa réservation pour votre trajet ${bookingInfo.originCity} → ${bookingInfo.destinationCity}.`,
     });
 
+    revalidatePath(`/trajets/${bookingInfo.rideId}`);
+    revalidatePath("/mes-reservations");
+    revalidatePath(`/mes-trajets/${bookingInfo.rideId}`);
+    revalidatePath("/tableau-de-bord");
+    revalidatePath("/notifications");
+
     return {
       success: true,
       message: "Votre réservation a été annulée.",
     };
   } catch (error) {
+    if (isTransactionConflict(error)) {
+      return {
+        success: false,
+        message:
+          "Les disponibilités viennent d'être modifiées. Veuillez réessayer.",
+      };
+    }
     if (error instanceof Error) {
       const messages: Record<string, string> = {
         BOOKING_NOT_FOUND: "Cette réservation n'existe pas.",

@@ -10,6 +10,15 @@ import { prisma } from "../lib/prisma";
 import { PublishSchema, toDepartureDate } from "../schemas/publish-schema";
 import { PublishFormState } from "../state/publish-form-state";
 
+function isTransactionConflict(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === "P2034"
+  );
+}
+
 export async function createPublish(
   _initialState: PublishFormState,
   formData: FormData,
@@ -50,7 +59,7 @@ export async function createPublish(
   }
 
   await setFlash("success", "Trajet publié");
-  redirect("/");
+  redirect("/rechercher");
 }
 
 function rawFormData(formData: FormData) {
@@ -171,12 +180,23 @@ export async function cancelRide(rideId: string): Promise<RideCancellation> {
     revalidatePath("/mes-reservations");
     revalidatePath(`/trajets/${rideId}`);
     revalidatePath("/rechercher");
+    revalidatePath("/notifications");
+    revalidatePath("/tableau-de-bord");
+    revalidatePath("/");
 
     return {
       success: true,
       message: "Votre trajet a été annulé avec succès.",
     };
   } catch (error) {
+    if (isTransactionConflict(error)) {
+      return {
+        success: false,
+        message:
+          "Les données du trajet viennent d'être modifiées. Veuillez réessayer.",
+      };
+    }
+
     if (error instanceof Error) {
       const messages: Record<string, string> = {
         RIDE_NOT_FOUND: "Ce trajet n'existe pas.",

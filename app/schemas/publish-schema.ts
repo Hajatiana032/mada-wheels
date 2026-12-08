@@ -9,19 +9,29 @@ const requiredString = (field: string) =>
     .string({ error: `${field} doit être une chaîne de caractères` })
     .trim()
     .min(1, { error: `${field} ne doit pas être vide` })
-    .max(120, `${field} en doit pas dépasser 120 caractères`);
+    .max(120, `${field} ne doit pas dépasser 120 caractères`);
 
 const requiredInt = (field: string) =>
   z.coerce
     .number({ error: `${field} doit être un nombre` })
     .int({ error: `${field} doit être un entier` })
-    .positive({ error: `${field} doit être positif` });
+    .positive({ error: `${field} doit être positif` })
+    .max(2147483647, { error: `${field} est trop élevé` });
 
-const optionalField = (field: string) =>
-  z
+const optionalField = (field: string, maxLength?: number) => {
+  let schema = z
     .string({ error: `${field} doit être une chaîne de caractères` })
-    .trim()
-    .transform((v) => (v === "" ? undefined : v));
+    .trim();
+
+  if (maxLength !== undefined) {
+    schema = schema.max(
+      maxLength,
+      `${field} ne doit pas dépasser ${maxLength} caractères`,
+    );
+  }
+
+  return schema.transform((v) => (v === "" ? undefined : v));
+};
 
 export const PublishSchema = z
   .object({
@@ -44,9 +54,9 @@ export const PublishSchema = z
     vehicleType: z.enum(VehicleType, {
       error: "Le type de véhicule doit faire partie des choix proposés",
     }),
-    vehicleBrand: optionalField("La marque du véhicule"),
-    vehicleModel: optionalField("Le modèle du véhicule"),
-    vehicleColor: optionalField("La couleur du véhicule"),
+    vehicleBrand: optionalField("La marque du véhicule", 60),
+    vehicleModel: optionalField("Le modèle du véhicule", 60),
+    vehicleColor: optionalField("La couleur du véhicule", 40),
     description: optionalField("La description"),
   })
   .refine(

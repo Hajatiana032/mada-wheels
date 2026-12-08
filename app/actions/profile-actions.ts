@@ -78,6 +78,18 @@ export async function updateProfile(
       message: "Votre profil a été mis à jour avec succès.",
     };
   } catch (error) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "P2002"
+    ) {
+      return {
+        success: false,
+        message: "Ce numéro de téléphone est déjà utilisé.",
+      };
+    }
+
     console.error("Erreur de mise à jour du profil :", error);
 
     return {

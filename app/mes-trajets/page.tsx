@@ -61,7 +61,12 @@ async function MyRidesContent() {
               (booking) => booking.status === "PENDING",
             ).length;
 
-            const seatsAvailable = ride.seatsTotal - acceptedSeats;
+            const seatsAvailable =
+              ride.seatsTotal -
+              acceptedSeats -
+              ride.bookings
+                .filter((booking) => booking.status === "PENDING")
+                .reduce((total, booking) => total + booking.seats, 0);
 
             const acceptedBookings = ride.bookings.filter(
               (booking) => booking.status === "ACCEPTED",
@@ -72,7 +77,7 @@ async function MyRidesContent() {
               <div key={ride.id} className="card card-border shadow">
                 <div className="card-body">
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <h2 className="min-w-0 break-words text-lg font-bold">
+                    <h2 className="min-w-0 wrap-break-word text-lg font-bold">
                       {ride.originCity} → {ride.destinationCity}
                     </h2>
                     <span className={`badge ${status.className} badge-soft`}>

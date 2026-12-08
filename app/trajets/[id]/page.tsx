@@ -24,10 +24,20 @@ async function RideContent({ params }: Props) {
   const ride = await prisma.ride.findUnique({
     where: { id },
     include: {
-      driver: true,
       bookings: {
-        where: { status: "ACCEPTED" },
-        select: { seats: true },
+        where: {
+          status: {
+            in: ["PENDING", "ACCEPTED"],
+          },
+        },
+        select: {
+          seats: true,
+        },
+      },
+      driver: {
+        select: {
+          name: true,
+        },
       },
     },
   });
@@ -40,13 +50,22 @@ async function RideContent({ params }: Props) {
     ride.seatsTotal -
     ride.bookings.reduce((total, booking) => total + booking.seats, 0);
 
+  const canBook =
+    ride.status === "PUBLISHED" &&
+    ride.departureAt > new Date() &&
+    seatsAvailable > 0;
+
   return (
     <div className="container mx-auto p-5 space-y-6">
       <div className="card card-border shadow">
         <div className="card-body">
-          <div className="flex justify-between items-center">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <span className="badge badge-success badge-soft">
-              {ride.status === "PUBLISHED" ? "Publié" : ride.status}
+              {ride.status === "PUBLISHED"
+                ? "Publié"
+                : ride.status === "CANCELLED"
+                  ? "Annulé"
+                  : "Terminé"}
             </span>
 
             <span className="text-sm text-base-content/60">
@@ -78,7 +97,7 @@ async function RideContent({ params }: Props) {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="card card-border shadow">
           <div className="card-body">
             <i className="fa-solid fa-users text-success text-xl"></i>
@@ -146,11 +165,20 @@ async function RideContent({ params }: Props) {
           </div>
         </div>
       )}
-      <BookingForm
-        rideId={ride.id}
-        pricePerSeat={ride.pricePerSeat}
-        seatsAvailable={seatsAvailable}
-      />
+      {canBook ? (
+        <BookingForm
+          rideId={ride.id}
+          pricePerSeat={ride.pricePerSeat}
+          seatsAvailable={seatsAvailable}
+        />
+      ) : (
+        <div className="alert alert-warning">
+          <i className="fa-solid fa-circle-info" />
+          <span>
+            Ce trajet n'est actuellement pas disponible à la réservation.
+          </span>
+        </div>
+      )}
     </div>
   );
 }

@@ -10,9 +10,14 @@ export const ProfileSchema = z.object({
 
   lastname: z.string().trim().max(60, "Le nom est trop long"),
 
-  phone: z.string().refine((value) => isValidPhoneNumber(value, "MG"), {
-    error: "Entrer un numéro de téléphone valide (ex: 034 xx xxx xx)",
-  }),
+  phone: z
+    .string()
+    .trim()
+    .min(1, "Veuillez remplir le champ téléphone")
+    .refine((value) => isValidPhoneNumber(value, "MG"), {
+      error:
+        "Veuillez entrer un numéro de téléphone valide (ex: 034 xx xxx xx)",
+    }),
 });
 
 export type ProfileInput = z.infer<typeof ProfileSchema>;

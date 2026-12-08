@@ -29,6 +29,17 @@ export async function markNotificationAsRead(notificationId: string) {
     return { success: false, message: "Vous devez être connecté." };
   }
 
+  if (
+    typeof notificationId !== "string" ||
+    notificationId.length === 0 ||
+    notificationId.length > 100
+  ) {
+    return {
+      success: false,
+      message: "Identifiant de notification invalide.",
+    };
+  }
+
   const result = await prisma.notification.updateMany({
     where: {
       id: notificationId,

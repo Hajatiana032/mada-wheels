@@ -165,6 +165,7 @@ export function MenuRight({ user, isPending, handleSignOut }: MenuProps) {
         <div
           tabIndex={0}
           role="button"
+          aria-label="Ouvrir le menu du profil"
           className="btn btn-soft btn-success btn-circle shrink-0"
         >
           {getInitials(user.name)}
@@ -176,7 +177,7 @@ export function MenuRight({ user, isPending, handleSignOut }: MenuProps) {
           <li>
             <Link
               href="/mon-profil"
-              className={`${pathname.startsWith("/mon-profil") && "link-success font-semibold"}`}
+              className={`${pathname.startsWith("/mon-profil") ? "link-success font-semibold" : ""}`}
             >
               <i className="fa-regular fa-user" />
               Mon profil

@@ -1,9 +1,7 @@
 import { z } from "zod";
 
 export const LoginSchema = z.object({
-  email: z
-    .email({ error: "Entrer un adresse e-mail valide" })
-    .min(1, { error: "Veuillez remplir le champ adresse e-mail" }),
+  email: z.email({ error: "Veuillez entrer une adresse e-mail valide" }),
   password: z
     .string({
       error: "Le mot de passe doit être une chaîne de caractère",

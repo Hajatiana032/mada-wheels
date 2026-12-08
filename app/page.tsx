@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import SearchForm from "./rechercher/components/search-form";
 
 export default function Home() {
   return (
@@ -27,72 +28,7 @@ export default function Home() {
           <div className="card-body p-4 sm:p-6">
             <h2 className="card-title mb-3">Trouvez votre prochain trajet</h2>
 
-            <form action="/rechercher" method="GET">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                <label>
-                  <span className="label-text mb-2">Départ</span>
-                  <div className="input input-bordered flex items-center gap-2">
-                    <i className="fa-solid fa-map-pin"></i>
-                    <input
-                      type="text"
-                      name="depart"
-                      placeholder="Ex : Antananarivo"
-                      className="grow min-w-0"
-                      required
-                    />
-                  </div>
-                </label>
-
-                <label>
-                  <span className="label-text mb-2">Destination</span>
-                  <div className="input input-bordered flex items-center gap-2">
-                    <i className="fa-solid fa-map-pin"></i>
-                    <input
-                      type="text"
-                      name="destination"
-                      placeholder="Ex : Toamasina"
-                      className="grow min-w-0"
-                      required
-                    />
-                  </div>
-                </label>
-
-                <label>
-                  <span className="label-text mb-2">Date</span>
-                  <div className="input input-bordered flex items-center gap-2">
-                    <i className="fa-regular fa-calendar-days"></i>
-                    <input
-                      type="date"
-                      name="date"
-                      className="grow min-w-0"
-                      required
-                    />
-                  </div>
-                </label>
-
-                <label>
-                  <span className="label-text mb-2">Passagers</span>
-                  <div className="input input-bordered flex items-center gap-2">
-                    <i className="fa-regular fa-user"></i>
-                    <input
-                      type="number"
-                      name="places"
-                      min="1"
-                      max="8"
-                      defaultValue="1"
-                      className="grow min-w-0"
-                    />
-                  </div>
-                </label>
-
-                <div className="flex items-end">
-                  <button type="submit" className="btn btn-success w-full">
-                    <i className="fa-solid fa-car-side"></i>
-                    Rechercher
-                  </button>
-                </div>
-              </div>
-            </form>
+            <SearchForm />
           </div>
         </div>
       </section>

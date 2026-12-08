@@ -50,7 +50,16 @@ export async function RideResult({
   const rides = await prisma.ride.findMany({
     include: {
       driver: true,
-      bookings: { where: { status: "ACCEPTED" }, select: { seats: true } },
+      bookings: {
+        where: {
+          status: {
+            in: ["PENDING", "ACCEPTED"],
+          },
+        },
+        select: {
+          seats: true,
+        },
+      },
     },
     where: {
       status: "PUBLISHED",

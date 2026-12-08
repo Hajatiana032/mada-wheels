@@ -58,11 +58,14 @@ async function MyRideContent({ params }: Props) {
     notFound();
   }
 
-  const acceptedSeats = ride.bookings
-    .filter((booking) => booking.status === "ACCEPTED")
+  const reservedSeats = ride.bookings
+    .filter(
+      (booking) =>
+        booking.status === "PENDING" || booking.status === "ACCEPTED",
+    )
     .reduce((total, booking) => total + booking.seats, 0);
 
-  const seatsAvailable = ride.seatsTotal - acceptedSeats;
+  const seatsAvailable = ride.seatsTotal - reservedSeats;
 
   return (
     <main className="container mx-auto p-5 space-y-6">

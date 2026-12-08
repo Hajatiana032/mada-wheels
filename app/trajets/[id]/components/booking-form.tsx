@@ -40,6 +40,16 @@ export default function BookingForm({
       ? numericSeats * pricePerSeat
       : 0;
 
+  useEffect(() => {
+    if (!state.message) return;
+
+    if (state.success) {
+      toast.success(state.message);
+    } else {
+      toast.error(state.message);
+    }
+  }, [state]);
+
   if (seatsAvailable <= 0) {
     return (
       <div className="alert alert-warning">
@@ -48,12 +58,6 @@ export default function BookingForm({
       </div>
     );
   }
-
-  useEffect(() => {
-    if (state.success && state.message) {
-      toast.success(state.message);
-    }
-  }, [state]);
 
   return (
     <div className="card card-border shadow">
@@ -76,7 +80,7 @@ export default function BookingForm({
               required
               onChange={(e) => setSeats(e.target.value)}
               className={`input  ${state.errors?.seats ? "input-error" : "input-neutral"} w-full`}
-              disabled={isPending}
+              disabled={isPending || state.success === true}
             />
 
             {state.errors?.seats && (
@@ -97,7 +101,7 @@ export default function BookingForm({
               defaultValue={state.values?.message ?? ""}
               placeholder="Présentez-vous ou précisez votre demande..."
               className={`textarea ${state.errors?.message ? "textarea-error" : state.values?.message ? "textarea-success" : " textarea-neutral"} outline-0 w-full`}
-              disabled={isPending}
+              disabled={isPending || state.success === true}
             />
 
             {state.errors?.message && (
@@ -126,7 +130,7 @@ export default function BookingForm({
           <button
             type="submit"
             className="btn btn-success w-full"
-            disabled={isPending}
+            disabled={isPending || state.success === true}
           >
             {isPending ? (
               <>

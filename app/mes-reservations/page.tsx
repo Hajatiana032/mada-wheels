@@ -46,6 +46,8 @@ async function MyBookingsContent() {
     },
   });
 
+  const now = new Date();
+
   const statusLabels = {
     PENDING: "En attente",
     ACCEPTED: "Acceptée",
@@ -92,7 +94,7 @@ async function MyBookingsContent() {
                     </div>
                   )}
                   <div className="flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-                    <h2 className="min-w-0 break-all text-lg font-bold">
+                    <h2 className="min-w-0 wrap-break-word text-lg font-bold">
                       {booking.ride.originCity} → {booking.ride.destinationCity}
                     </h2>
 
@@ -163,7 +165,7 @@ async function MyBookingsContent() {
                   <div className="card-actions flex-col sm:flex-row sm:justify-end">
                     {booking.status === "PENDING" ||
                     booking.status === "ACCEPTED"
-                      ? booking.ride.departureAt > new Date() && (
+                      ? booking.ride.departureAt > now && (
                           <BookingCancelButton bookingId={booking.id} />
                         )
                       : null}

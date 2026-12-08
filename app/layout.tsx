@@ -9,14 +9,15 @@ import Toast from "./ui/toast";
 const roboto = Roboto({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "MadaWheels",
-  description: "Application de covoiturage",
+  title: "MadaWheels | Covoiturage à Madagascar",
+  description:
+    "Trouvez un trajet, partagez vos déplacements et publiez vos annonces de covoiturage à Madagascar avec MadaWheels.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="fr"
       className={`${roboto.className} h-full antialiased`}
       data-theme="custom-theme"
     >
